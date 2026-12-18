@@ -171,7 +171,7 @@ const DEF={v:1,days:[
   E('ohext','Overhead cable triceps extension',3,8,12,'90 s','0-1','i',5,'Triceps','','4b'),
   E('preacher','Preacher curl (machine or EZ)',3,10,15,'superset','0-1','i',5,'Biceps','Bayesian cable curl','5a'),
   E('pushdown','Rope pushdown',3,10,15,'75 s','0-1','i',5,'Triceps','','5b')]},
- {id:'d5',dow:4,name:'Upper B',focus:'Back thickness + strength',ex:[
+ {id:'d5',dow:3,name:'Upper B',focus:'Back thickness + strength',ex:[
   E('pullup','Weighted pull-up',3,5,8,'3 min','1-2','c',5,'Back'),
   E('bench','Flat barbell bench press',3,5,8,'3 min','1-2','c',5,'Chest'),
   E('crow','Seated cable row (neutral)',3,8,12,'2 min','1','c',5,'Back','Wide-grip cable row'),
@@ -179,7 +179,7 @@ const DEF={v:1,days:[
   E('sapull','Straight-arm cable pulldown',3,12,15,'75 s','0-1','i',5,'Back','Machine pullover'),
   E('yraise','Cable Y-raise',3,12,20,'60 s','0-1','i',2.5,'Side delts'),
   E('rcf','Reverse cable fly',2,15,20,'60 s','0-1','i',2.5,'Rear delts')]},
- {id:'d6',dow:5,name:'Lower B',focus:'Hamstrings/glutes + calves + abs',ex:[
+ {id:'d6',dow:4,name:'Lower B',focus:'Hamstrings/glutes + calves + abs',ex:[
   E('rdl','Romanian deadlift',3,6,10,'3 min','2','c',10,'Hamstrings'),
   E('hack','Hack squat',3,8,12,'2.5 min','1','c',10,'Quads','Pendulum squat'),
   E('llc','Lying leg curl',3,8,12,'90 s','0-1','i',5,'Hamstrings'),
@@ -187,7 +187,7 @@ const DEF={v:1,days:[
   E('shrug','DB shrug',2,10,15,'75 s','1','i',5,'Traps','','4b'),
   E('hlr','Hanging leg raise (curl pelvis up)',3,10,15,'75 s','0-2','i',0,'Abs'),
   E('chop','High-to-low cable woodchop (per side)',2,12,15,'60 s','1','i',5,'Abs')]},
- {id:'d7',dow:6,name:'Delts & Arms B',focus:'Side/rear delts, arms, traps',ex:[
+ {id:'d7',dow:5,name:'Delts & Arms B',focus:'Side/rear delts, arms, traps',ex:[
   E('cgb','Close-grip bench press',3,6,10,'2.5 min','1-2','c',5,'Triceps','Weighted dip'),
   E('mlat','Machine/cable lateral raise',4,12,20,'75 s','0-1','i',5,'Side delts'),
   E('uprow','Wide-grip cable upright row',3,10,15,'90 s','1','i',5,'Side delts'),
@@ -263,7 +263,7 @@ const OPT=Object.fromEntries(OPTS.map(o=>[o.id,o]));
 const SLOTS={T:[['b','Breakfast','Morning',751],['l','Lunch','Midday',791],['p','Pre-workout','60–90 min before training',466],['d','Post-workout dinner','Within 2 h after training',645],['e','Evening','1–2 h before bed',430]],
 R:[['b','Breakfast','Morning',609],['l','Lunch','Midday',725],['a','Afternoon','Mid-afternoon',400],['d','Dinner','Evening',653],['e','Evening','1–2 h before bed',377]]};
 const TGT={T:{k:3080,p:180,c:420,f:75},R:{k:2760,p:175,c:330,f:85}};
-const DEFPLAN=()=>Object.fromEntries(DOW.map((x,i)=>[i,i===3?{b:'b1',l:'l1',a:'a1',d:'d2',e:'e2'}:{b:'b1',l:'l1',p:'p1',d:'d1',e:'e1'}]));
+const DEFPLAN=()=>Object.fromEntries(DOW.map((x,i)=>[i,i===6?{b:'b1',l:'l1',a:'a1',d:'d2',e:'e2'}:{b:'b1',l:'l1',p:'p1',d:'d1',e:'e1'}]));
 
 /* ---------- state ---------- */
 const $=i=>document.getElementById(i),app=$('app');
@@ -282,7 +282,9 @@ const KEY='a6app';
 let st;
 function blank(){return {v:2,settings:{start:ds(monday(new Date())),adj:0,adjAt:0,plan:DEFPLAN(),filters:{},autoRest:true,sound:true},sessions:{},metrics:{},food:{},weights:{},groc:{}}}
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}st=blank();if(d)merge(d);}
-function merge(d){for(const k of['sessions','metrics','food','weights','groc'])Object.assign(st[k],d[k]||{});const s=d.settings||{};Object.assign(st.settings,s);if(!s.plan)st.settings.plan=st.settings.plan||DEFPLAN();st.settings.filters=st.settings.filters||{};}
+function merge(d){for(const k of['sessions','metrics','food','weights','groc'])Object.assign(st[k],d[k]||{});const s=d.settings||{};Object.assign(st.settings,s);if(!s.plan)st.settings.plan=st.settings.plan||DEFPLAN();st.settings.filters=st.settings.filters||{};
+ /* v2.1: rest day moved from Thursday to Sunday; swap saved Thu/Sun meal plans to match */
+ const pl=st.settings.plan;if(pl&&pl[3]?.a&&pl[6]?.p){const t=pl[3];pl[3]=pl[6];pl[6]=t}}
 let sT=0;function save(){clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Could not save on this device')}},250)}
 load();
 try{navigator.storage?.persist?.()}catch(e){}
