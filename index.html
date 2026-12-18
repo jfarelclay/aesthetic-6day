@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aesthetic 6-day</title>
-<meta name="claude:search" content="A phone app for a 12-week, 6-day bodybuilding program: log sets, reps and RIR for every exercise with progression tips and a rest timer. It plans meals from dozens of options that auto-size to calorie and protein targets, builds a weekly grocery list, tracks bodyweight, waist and estimated 1RM with charts, and exports a summary. Similar to a gym logbook, workout tracker or meal-prep planner.">
+<meta name="claude:search" content="A phone app for a 12-week, 6-day bodybuilding program: log sets, reps and RIR for every exercise with progression tips. It plans meals from dozens of options that auto-size to calorie and protein targets, builds a weekly grocery list, tracks bodyweight, waist and estimated 1RM with charts, and exports a summary. Similar to a gym logbook, workout tracker or meal-prep planner.">
 <meta name="theme-color" content="#1f4fd8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -117,11 +117,6 @@ nav a[aria-current=page]{color:var(--band)}
 #sheet .in{background:var(--bg);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(20px + var(--sb))}
 #sheet .opt{cursor:default}
 #sheet .opt.cur{border-color:var(--band);border-width:2px}
-/* timer */
-#timer{position:fixed;left:50%;bottom:calc(70px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;display:none;align-items:center;gap:6px;padding:6px 6px 6px 18px;box-shadow:0 8px 24px #0005;z-index:8}
-#timer.on{display:flex}#timer.go{background:var(--ok);color:#fff}
-#tT{font:700 26px "Barlow Condensed",sans-serif;min-width:4.4em}
-#timer button{min-width:44px;height:44px;border-radius:99px;border:0;background:#8883;color:inherit;font-weight:700}
 .svgc{width:100%;display:block}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin:12px 0 0}
 .seg button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;font-size:15px}
@@ -138,7 +133,6 @@ nav a[aria-current=page]{color:var(--band)}
 </style></head><body>
 <header><div class="wrap"><h1 id="hT">Train</h1><span class="pill" id="hW">Week 1</span></div></header>
 <main class="wrap" id="app"><p class="mute" style="padding:30px 0">Loading…</p></main>
-<div id="timer" role="timer" aria-live="polite"><span id="tT">0:00</span><button data-a="tAdd" data-v="-15" aria-label="Subtract 15 seconds">−15</button><button data-a="tAdd" data-v="15" aria-label="Add 15 seconds">+15</button><button data-a="tStop" aria-label="Stop timer">✕</button></div>
 <div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <nav id="nav">
 <a href="#train" data-t="train"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>Train</a>
@@ -290,9 +284,9 @@ const dash=s=>String(s).replace('-','–');
 const sid=(w,d)=>'w'+w+'-'+d;
 const filled=o=>o&&o.r!==''&&o.r!=null;
 const isDel=w=>w===6||w===12;
-const KEY='a6app',APPV='2.2';
+const KEY='a6app',APPV='2.3';
 let st;
-function blank(){return {v:2,settings:{start:ds(monday(new Date())),adj:0,adjAt:0,plan:DEFPLAN(),filters:{},autoRest:true,sound:true},sessions:{},metrics:{},food:{},weights:{},groc:{},custom:[]}}
+function blank(){return {v:2,settings:{start:ds(monday(new Date())),adj:0,adjAt:0,plan:DEFPLAN(),filters:{}},sessions:{},metrics:{},food:{},weights:{},groc:{},custom:[]}}
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}st=blank();if(d)merge(d);}
 function merge(d){if(Array.isArray(d.custom))st.custom=d.custom;for(const k of['sessions','metrics','food','weights','groc'])Object.assign(st[k],d[k]||{});const s=d.settings||{};Object.assign(st.settings,s);if(!s.plan)st.settings.plan=st.settings.plan||DEFPLAN();st.settings.filters=st.settings.filters||{};
  /* v2.1: rest day moved from Thursday to Sunday; swap saved Thu/Sun meal plans to match */
@@ -343,12 +337,6 @@ function grocery(){const tot={};for(let d=0;d<7;d++)for(const m of dayMeals(d))f
 function weekAvg(w){const a=[];for(let d=0;d<7;d++){const v=+st.weights[dateFor(w,d)];if(v)a.push(v)}if(a.length)return a.reduce((x,y)=>x+y,0)/a.length;return +st.metrics['w'+w]?.bw||0}
 function calCheck(){let w2=0;for(let w=12;w>=2;w--){if(weekAvg(w)&&weekAvg(w-1)){w2=w;break}}if(!w2)return null;const r=weekAvg(w2)-weekAvg(w2-1);const wa=+st.metrics['w'+w2]?.waist,wb=+st.metrics['w'+(w2-1)]?.waist;const waistUp=wa&&wb&&wa-wb>.25;let d=0,txt='';if(r<.25){d=waistUp?100:150;txt='Gaining under 0.25 lb/week'+(waistUp?' and the waist is growing':'')+': add '+d+' kcal.'}else if(r>.75){d=-150;txt='Gaining over 0.75 lb/week: cut 150 kcal.'}else txt='Right on track (0.25–0.75 lb/week). Hold calories.';return {w:w2,r,d,txt}}
 
-/* ---------- timer ---------- */
-let T={end:0,iv:0,ac:null};
-function tStart(sec){if(!sec)return;T.end=Date.now()+sec*1000;$('timer').className='on';clearInterval(T.iv);T.iv=setInterval(tTick,250);tTick();try{if(st.settings.sound&&!T.ac)T.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-function tTick(){const left=Math.round((T.end-Date.now())/1000);const el=$('tT');if(left<=0){el.textContent='Go!';if(!$('timer').classList.contains('go')){$('timer').classList.add('go');try{navigator.vibrate?.([200,100,200])}catch(e){}beep()}if(left<-30)tStop();return}el.textContent=Math.floor(left/60)+':'+pad(left%60)}
-function tStop(){clearInterval(T.iv);$('timer').className=''}
-function beep(){if(!st.settings.sound||!T.ac)return;try{const o=T.ac.createOscillator(),g=T.ac.createGain();o.frequency.value=880;o.connect(g);g.connect(T.ac.destination);g.gain.setValueAtTime(.2,T.ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,T.ac.currentTime+.6);o.start();o.stop(T.ac.currentTime+.6)}catch(e){}}
 
 /* ---------- views ---------- */
 const weekStep=()=>`<div class="stepper"><button data-a="wk" data-v="-1" aria-label="Previous week">‹</button><div class="wk"><b>Week ${ui.w}</b><span class="xs mute">${ui.w===curW&&now.days>=0?'This week':dateFor(ui.w,0).slice(5).replace('-','/')+' – '+dateFor(ui.w,6).slice(5).replace('-','/')}</span></div><button data-a="wk" data-v="1" aria-label="Next week">›</button></div><div class="phase">${esc(PH[ui.w])}</div>`;
@@ -363,7 +351,7 @@ function vTrain(){const d=dayAt(ui.dow),w=ui.w;let h=weekStep()+strip('train');
  h+=`<div class="row" style="margin:8px 0"><span class="sm mute">Readiness</span>${[1,2,3,4,5].map(n=>`<button class="chip" data-a="ready" data-v="${n}" aria-pressed="${+s.ready===n}">${n}</button>`).join('')}</div>`;
  h+=`<details class="card"><summary>Warm-up</summary><p class="sm">5 min bike or rower.${/Upper|Delts/.test(d.name)?' 1×15 band pull-aparts, 1×15 external rotations.':''} First compound: ~50%×8, 70%×5, 85%×2–3. Later exercises for the same muscle: one light feeler set.</p></details>`;
  for(const ex of d.ex){const k=d.id+'.'+ex.id,n=setsFor(k,ex,w),arr=s.sets?.[k]||[],rows=Math.max(n,arr.length),L=lastFor(k,w);
-  h+=`<div class="card ex"><h3>${ex.ss?`<span class="ss">${ex.ss}</span>`:''}<span>${esc(nameFor(ex,w))}</span></h3><div class="meta"><span>${n} × ${ex.lo}–${ex.hi}</span><span>RIR ${dash(rirFor(ex,w))}</span>${ex.rest==='superset'?`<span>Superset: go straight to ${ex.ss.replace('a','b')}</span>`:`<button data-a="rest" data-v="${restOf(d,ex)}">Rest ${esc(ex.rest)} ▸</button>`}<span>${esc(ex.g)}</span></div>
+  h+=`<div class="card ex"><h3>${ex.ss?`<span class="ss">${ex.ss}</span>`:''}<span>${esc(nameFor(ex,w))}</span></h3><div class="meta"><span>${n} × ${ex.lo}–${ex.hi}</span><span>RIR ${dash(rirFor(ex,w))}</span>${ex.rest==='superset'?`<span>Superset: go straight to ${ex.ss.replace('a','b')}</span>`:`<span>Rest ${esc(ex.rest)}</span>`}<span>${esc(ex.g)}</span></div>
   <p class="cue">${esc(CUE[ex.id]||'')}</p>${L?`<p class="sm" style="margin:4px 0 0"><b>W${L.w}:</b> ${L.sets.map(x=>esc(x.w)+'×'+esc(x.r)+(x.q!==''&&x.q!=null?'@'+esc(x.q):'')).join(', ')}</p>`:''}
   <div class="sets"><span></span><span class="h">lb</span><span class="h">reps</span><span class="h">RIR</span>${Array.from({length:rows},(_,i)=>{const x=arr[i]||{},ph=L?.sets[i]||L?.sets[L.sets.length-1];return `<span class="n">${i+1}</span>${['w','r','q'].map(f=>`<input inputmode="decimal" aria-label="Set ${i+1} ${f==='w'?'weight':f==='r'?'reps':'RIR'}" data-in="set" data-k="${k}" data-i="${i}" data-f="${f}" data-rest="${ex.rest==='superset'?0:restOf(d,ex)}" value="${esc(x[f]??'')}" placeholder="${f==='w'?esc(ph?.w??''):f==='r'?ex.lo+'–'+ex.hi:dash(rirFor(ex,w))}" class="${filled(x)?'done':''}">`).join('')}`}).join('')}</div>
   <div class="row sp" style="margin-top:8px"><div class="row"><button class="btn alt sm" data-a="addset" data-k="${k}" data-n="${rows}">+ Set</button>${arr.length>n?`<button class="btn alt sm" data-a="rmset" data-k="${k}">− Set</button>`:''}</div></div>
@@ -446,7 +434,7 @@ function vProgress(){const w=ui.w;let h=weekStep();
  h+=`<h2>Realistic expectations</h2><div class="card sm"><p>12 weeks: <b>+4–6 lb</b> on the scale (50–70% muscle), <b>+0.25–0.5"</b> on the arms, visibly wider shoulders in photos.</p><p>Lean gain runs 0.25–0.5 lb a month for experienced natural lifters. A standout physique at 5'11" is usually 180–190 lb lean: a 2–4 year project.</p><p><b>Deload early</b> if 2+ show up: stalled on several lifts for 2 sessions, joint aches that linger, worse sleep, dreading training.</p></div>`;
  return h}
 
-function vMore(){const s=st.settings;let h=`<h2>Settings</h2><div class="card"><label for="startIn"><b>Program start date</b></label><p class="sm mute" style="margin-top:0">Week 1 begins on the Monday of this date. The app opens on the right week and day.</p><input type="date" id="startIn" data-in="start" value="${esc(s.start)}"><label class="chk"><input type="checkbox" data-in="opt" data-k="autoRest" ${s.autoRest?'checked':''}>Start the rest timer when I log reps</label><label class="chk"><input type="checkbox" data-in="opt" data-k="sound" ${s.sound?'checked':''}>Beep and vibrate when rest is over</label></div>`;
+function vMore(){const s=st.settings;let h=`<h2>Settings</h2><div class="card"><label for="startIn"><b>Program start date</b></label><p class="sm mute" style="margin-top:0">Week 1 begins on the Monday of this date. The app opens on the right week and day.</p><input type="date" id="startIn" data-in="start" value="${esc(s.start)}"></div>`;
  h+=`<h2>Install on your phone</h2><div class="card sm"><p><b>iPhone (Safari):</b> Share → Add to Home Screen.</p><p><b>Android (Chrome):</b> menu ⋮ → Install app (or Add to Home screen).</p><p>Once installed it opens full-screen and works offline. Your log is stored on this phone only, so copy a backup now and then.</p></div>`;
  h+=`<h2>Backup and export</h2><div class="card"><p class="sm">Summary text is made for pasting into Claude for a weekly check-in.</p><div class="row"><button class="btn" data-a="cpText" data-v="week">Copy this week's summary</button><button class="btn alt" data-a="cpText" data-v="all">Copy full summary</button></div><div class="row" style="margin-top:8px">${self===top?'<button class="btn alt" data-a="dlJson">Download backup</button>':''}<button class="btn alt" data-a="cpJson">Copy backup</button><button class="btn alt" data-a="upJson">Restore from file</button></div><label class="sm" for="pasteIn" style="display:block;margin-top:10px">Or paste a backup (this app's, or the older tracker's)</label><textarea id="pasteIn" placeholder='{"app":"aesthetic-6day", …}'></textarea><button class="btn alt sm" data-a="pasteJson" style="margin-top:6px">Restore pasted backup</button><p class="sm" id="impMsg" role="status"></p></div>`;
  h+=`<h2>The program</h2><details class="card"><summary>Weekly split</summary><table><tbody>${DOW.map((n,i)=>{const d=dayAt(i);return `<tr><td>${n}</td><td><b>${d?esc(d.name):'Rest'}</b><br><span class="sm mute">${d?esc(d.focus):'Walk 7–10k steps'}</span></td></tr>`}).join('')}</tbody></table></details>
@@ -506,9 +494,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='dow'){ui.dow=+v;render(1)}
  else if(a==='go'){ui.w=+b.dataset.w;ui.dow=+b.dataset.d;location.hash=v}
  else if(a==='ready'){const s=sess(ui.w,dayAt(ui.dow).id,1);s.ready=+s.ready===+v?'':+v;save();render(1)}
- else if(a==='rest')tStart(+v);
- else if(a==='tAdd'){T.end+=(+v)*1000;$('timer').classList.remove('go');tTick()}
- else if(a==='tStop')tStop();
  else if(a==='addset'){const s=sess(ui.w,dayAt(ui.dow).id,1);const arr=s.sets[b.dataset.k]=s.sets[b.dataset.k]||[];while(arr.length<+b.dataset.n)arr.push({w:'',r:'',q:''});arr.push({w:'',r:'',q:''});save();render(1)}
  else if(a==='rmset'){const s=sess(ui.w,dayAt(ui.dow).id);s?.sets[b.dataset.k]?.pop();save();render(1)}
  else if(a==='water'){const f=flog(+b.dataset.w,+b.dataset.d,1);f.h=f.h||{};f.h.water=f.h.water===+v?+v-1:+v;save();render(1)}
@@ -550,8 +535,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){ui.sheet=null;rend
 function onIn(e){const el=e.target;const k=el.dataset.in;if(!k)return;const fin=e.type==='change';
  if(k==='set'){const s=sess(ui.w,dayAt(ui.dow).id,1);const arr=s.sets[el.dataset.k]=s.sets[el.dataset.k]||[];const i=+el.dataset.i;while(arr.length<=i)arr.push({w:'',r:'',q:''});arr[i][el.dataset.f]=el.value.trim();if(!s.date)s.date=today();save();
   const row=[...el.parentNode.querySelectorAll(`input[data-i="${i}"]`)];row.forEach(x=>x.classList.toggle('done',filled(arr[i])));
-  if(fin&&el.dataset.f==='w'&&el.value){/* carry weight down to empty later sets */for(let j=i+1;j<arr.length+3;j++){const nx=el.parentNode.querySelector(`input[data-i="${j}"][data-f="w"]`);if(!nx||nx.value)break;nx.placeholder=el.value}}
-  if(fin&&el.dataset.f==='r'&&el.value&&st.settings.autoRest)tStart(+el.dataset.rest);return}
+  if(fin&&el.dataset.f==='w'&&el.value){/* carry weight down to empty later sets */for(let j=i+1;j<arr.length+3;j++){const nx=el.parentNode.querySelector(`input[data-i="${j}"][data-f="w"]`);if(!nx||nx.value)break;nx.placeholder=el.value}}return}
  if(k==='snotes'){sess(ui.w,dayAt(ui.dow).id,1).notes=el.value;save();return}
  if(k==='done'){const s=sess(ui.w,dayAt(ui.dow).id,1);s.done=el.checked;if(!s.date)s.date=today();save();render(1);if(el.checked)toast('Session logged');return}
  if(k==='habit'){const f=flog(+el.dataset.w,+el.dataset.d,1);f.h=f.h||{};f.h[el.dataset.k]=el.checked;save();return}
