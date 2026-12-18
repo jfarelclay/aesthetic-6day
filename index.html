@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Aesthetic 6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -284,7 +284,7 @@ const dash=s=>String(s).replace('-','–');
 const sid=(w,d)=>'w'+w+'-'+d;
 const filled=o=>o&&o.r!==''&&o.r!=null;
 const isDel=w=>w===6||w===12;
-const KEY='a6app',APPV='2.3';
+const KEY='a6app',APPV='2.4';
 let st;
 function blank(){return {v:2,settings:{start:ds(monday(new Date())),adj:0,adjAt:0,plan:DEFPLAN(),filters:{}},sessions:{},metrics:{},food:{},weights:{},groc:{},custom:[]}}
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}st=blank();if(d)merge(d);}
