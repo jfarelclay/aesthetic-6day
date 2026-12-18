@@ -2,7 +2,7 @@
   "name": "Aesthetic 6-Day Program",
   "short_name": "Aesthetic 6",
   "description": "12-week, 6-day training log with auto-sized meal plans, grocery lists and progress charts.",
-  "start_url": "./index.html#today",
+  "start_url": "./index.html#train",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
